@@ -12,7 +12,7 @@ Some diagrams to help illustrate how this works:
 
 Diagram 1 - simple situation
     Valid Completed
-000 0     0
+000 0     0 \n
 001 0     0
 002 1     1 <-- oldest
 003 1     0
