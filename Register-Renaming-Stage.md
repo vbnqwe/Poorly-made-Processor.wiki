@@ -8,29 +8,29 @@ Going into my implementation a bit more, the ARF is similar to a standard regist
 
 Meanwhile, handling destination registers is much more complicated. The ROB that stores all the physical registers has 128 entries, and wraps around. There are 2 important tags, the newest and the oldest tag. On each clock pulse, these values are saved to newest_prev and oldest_prev respectively. It is important to note that the number of instructions that require destination registers is an input for this stage. Using newest_prev, the next however many destination registers are check to see if they are currently used (ex: newest_prev is 42, 3 instructions require registers, so 43, 44 and 45 are checked). Whenever a register in the ROB is used, the valid_entry flag will be 1. If any of the registers check are used, then this stage will stall. Otherwise, these registers will set the valid_entry bit high, the complete_entry bit low, and store the ARF register it maps to. Newest is simultaneously updated to newest_prev + # of dest regs needed. Meanwhile, the 8 oldest registers will be check to see if they are completed by checking the complete_entry flag. Note that they will be written based off of oldness, so if the oldest is not ready but the rest are then no registers will be committed or if the 3 oldest, 4th oldest is not, and the 5-8 are ready, then only the 3 oldest are written. Whichever registers are committed will have their ARF valid bits set high, and the ROB physical registers complete_entry flags set low and valid_entry flags set low to signify that these registers are ready. An important thing to note is that all registers between newest and oldest should be valid entries, and ordered correctly from newest to oldest.
 
-Some diagrams to help illustrate how this works:
-
-Diagram 1 - simple situation
-    Valid Completed
-000 0     0 \n
-001 0     0
-002 1     1 <-- oldest
-003 1     0
-...
-065 1     0
-066 1     0 <-- newest
-067 0     0
-068 0     0
-On next clock pulse, oldest will commit reg 2, and newest will allocate new registers (so 67, 68, 69 and 70 may all be valid, while 002 will be no longer be a valid entry)
-
-
-Diagram 2 - full buffer
-    Valid Completed
-126 1     0
-127 1     0
-000 1     0 <-- newest
-001 0     0
-002 1     0 <-- oldest
-003 1     1
-004 1     1
-If you have 2 instructions that require destination registers, then the ROB is full, as there is only a single available register. Also showcases the wrapping of the buffer.
+Some diagrams to help illustrate how this works:  
+  
+Diagram 1 - simple situation  
+    Valid Completed  
+000 0     0  
+001 0     0  
+002 1     1 <-- oldest  
+003 1     0  
+...  
+065 1     0  
+066 1     0 <-- newest  
+067 0     0  
+068 0     0  
+On next clock pulse, oldest will commit reg 2, and newest will allocate new registers (so 67, 68, 69 and 70 may all be valid, while 002 will be no longer be a valid entry)  
+  
+  
+Diagram 2 - full buffer  
+    Valid Completed  
+126 1     0  
+127 1     0  
+000 1     0 <-- newest  
+001 0     0  
+002 1     0 <-- oldest  
+003 1     1  
+004 1     1  
+If you have 2 instructions that require destination registers, then the ROB is full, as there is only a single available register. Also showcases the wrapping of the buffer.  
